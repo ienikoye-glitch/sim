@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMConnect Niger</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Configuration de la typographie et des couleurs personnalisées Tailwind */
+        :root {
+            --color-bordeaux: #800020;
+            --color-text-primary: #1A1A1A;
+            --color-accent: #F5F5F5;
+        }
+
+        /* Utilisation de Poppins comme police principale */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-accent);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Conteneur simulant l'écran mobile (iPhone 15 Pro, environ 393px de large) */
+        .mobile-frame {
+            width: 100%;
+            max-width: 420px;
+            height: 90vh; /* Hauteur relative pour un bon affichage */
+            background-color: #FFF;
+            box-shadow: 0px 8px 30px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+        }
+
+        /* Classe pour les transitions d'écran */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+            opacity: 0;
+            transform: translateX(100%);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide-left {
+            transform: translateX(-100%);
+        }
+
+        .slide-right {
+            transform: translateX(100%);
+        }
+
+        /* Simulation des composants du Design System */
+
+        /* Bouton Primaire (Button_Primary) */
+        .btn-primary {
+            background-color: var(--color-bordeaux);
+            color: #FFFFFF;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            box-shadow: 0px 4px 12px rgba(128, 0, 32, 0.3);
+            transition: background-color 0.1s;
+        }
+        .btn-primary:hover { background-color: #A00030; }
+
+        /* Bouton Secondaire (Button_Secondary) */
+        .btn-secondary {
+            background-color: #FFFFFF;
+            color: var(--color-bordeaux);
+            border: 1px solid var(--color-bordeaux);
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: background-color 0.1s;
+        }
+        .btn-secondary:hover { background-color: #FEEEEE; }
+
+        /* Card Element (Card_Element) */
+        .card-element {
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.1);
+            transition: transform 0.1s ease-in-out;
+        }
+        .card-element:hover {
+            transform: translateY(-2px);
+            box-shadow: 0px 6px 16px rgba(0,0,0,0.15);
+        }
+
+        /* Floating Action Button (FAB_Chatbot) */
+        .fab-chatbot {
+            position: absolute;
+            bottom: 80px; /* Au-dessus de la NavBar */
+            right: 16px;
+            width: 56px;
+            height: 56px;
+            background-color: var(--color-bordeaux);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0px 4px 12px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 50;
+        }
+        .fab-chatbot svg {
+            color: #FFFFFF;
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Input Field (Input_Field) */
+        .input-field-container {
+            margin-bottom: 16px;
+        }
+        .input-field-container label {
+            font-weight: 500;
+            color: var(--color-text-primary);
+            margin-bottom: 4px;
+            display: block;
+        }
+        .input-field {
+            background-color: var(--color-accent);
+            border: 1px solid var(--color-accent);
+            border-radius: 12px;
+            padding: 12px 16px;
+            width: 100%;
+            color: var(--color-text-primary);
+            transition: border-color 0.1s;
+        }
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-bordeaux);
+            background-color: #FFFFFF;
+        }
+
+        /* Header Commun (Header_App) */
+        .app-header {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background-color: #FFFFFF;
+            border-bottom: 1px solid var(--color-accent);
+            z-index: 20;
+        }
+
+        /* NavBar Footer (NavBar_Footer) */
+        .navbar-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background-color: #FFFFFF;
+            box-shadow: 0px -4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 30;
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            color: #AAAAAA;
+            font-size: 10px;
+            font-weight: 500;
+        }
+        .nav-item.active {
+            color: var(--color-bordeaux);
+        }
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 4px;
+        }
+
+        /* Styles spécifiques pour le Chatbot */
+        .chatbot-bubble-ia {
+            background-color: var(--color-bordeaux);
+            color: #FFFFFF;
+            border-radius: 12px 12px 12px 0;
+            padding: 12px;
+            max-width: 80%;
+            align-self: flex-start;
+        }
+        .chatbot-bubble-user {
+            background-color: var(--color-accent);
+            color: var(--color-text-primary);
+            border-radius: 12px 12px 0 12px;
+            padding: 12px;
+            max-width: 80%;
+            align-self: flex-end;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="mobile-frame" id="app">
+        <!-- Le contenu des écrans sera injecté ici -->
+    </div>
+
+    <script>
+        // -- Configuration des icônes SVG (Lucide-like for simplicity) --
+        const Icons = {
+            Logo: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><circle cx="12" cy="12" r="2"/></svg>`,
+            Plus: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M12 5v14M5 12h14"/></svg>`,
+            Money: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M12 12v.01"/></svg>`,
+            QR: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><rect width="4" height="4" x="3" y="3" rx="1"/><rect width="4" height="4" x="17" y="3" rx="1"/><rect width="4" height="4" x="3" y="17" rx="1"/><path d="M13 3v4h4"/><path d="M13 17v4h4"/><path d="M3 13h4v4"/><path d="M12 15h2"/><path d="M10 10h2"/><path d="M16 10h2"/><path d="M15 12h2"/></svg>`,
+            Battery: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><rect width="18" height="12" x="3" y="6" rx="2"/><path d="M21 10h2v4h-2"/></svg>`,
+            Home: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`,
+            Chart: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M21.2 15c.7-1.2 1-2.5.7-3.9-.6-2.5-3.5-4-5.2-2.7-1 1.7-1.3 4.2-.7 5.5s1 2.3 2 3.6c.5 1.5.3 3-.3 4.2-1.3 2.1-4.7 1.3-6.2.7-1-.3-1.8-.7-3.1-.7s-2 .3-3.1.7c-1.5.6-4.9 1.4-6.2-.7-1.3-2.1-1.2-4.6-.7-5.5s1-2.3 2-3.6c.5-1.5.3-3-.3-4.2-1.3-2.1-4.7-1.3-6.2-.7-1-.3-1.8-.7-3.1-.7s-2 .3-3.1.7c-1.5.6-4.9 1.4-6.2-.7"/><path d="M12 17a5 5 0 1 0 0-10a5 5 0 0 0 0 10z"/></svg>`,
+            Wallet: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><rect width="20" height="12" x="2" y="6" rx="2"/><path d="M12 12v.01"/><path d="M17 12h-2"/><path d="M17 15h-2"/></svg>`,
+            User: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+            MessageCircle: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="m3 21 1.9-5.7a8.5 8.5 0 1 1 3.8-3.8L21 3z"/></svg>`,
+            ArrowLeft: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>`,
+            CheckCircle: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-16 h-16"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M9 11l3 3L22 4"/></svg>`,
+            Loader: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="animate-spin w-8 h-8"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>`,
+            Bell: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M18.667 15.667a4 4 0 0 1-4 4H9.333a4 4 0 0 1-4-4V7.333a4 4 0 0 1 4-4h5.334a4 4 0 0 1 4 4z"/><path d="M12 21v-2"/></svg>`,
+            Camera: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
+            Settings: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M12.22 2h-.44C11.39 2 11 2.39 11 2.84v2.54a2 2 0 0 1-1.37.94l-2.33.68a2 2 0 0 1-1.12-1.12l-.68-2.33C5.7 3.39 5.31 3 4.86 3h-2.54a.44.44 0 0 0-.44.44v.44C1.98 4.61 2.37 5 2.84 5h2.54a2 2 0 0 1 .94 1.37l.68 2.33a2 2 0 0 1-1.12 1.12l-2.33.68c-.47.14-.86.53-.86.99v.44c0 .47.39.86.86.99l2.33.68a2 2 0 0 1 1.12 1.12l.68 2.33a2 2 0 0 1-1.37.94v2.54c0 .45.39.84.86.84h.44c.45 0 .84-.39.86-.86l.68-2.33a2 2 0 0 1 1.12-1.12l2.33-.68a2 2 0 0 1 1.37.94v2.54c0 .45.39.84.86.84h.44c.45 0 .84-.39.86-.86l.68-2.33a2 2 0 0 1 1.12-1.12l2.33-.68c.47-.14.86-.53.86-.99v-.44c0-.47-.39-.86-.86-.99l-2.33-.68a2 2 0 0 1-1.12-1.12l-.68-2.33a2 2 0 0 1 1.37-.94v-2.54c0-.45-.39-.84-.86-.84h-.44c-.45 0-.84.39-.86.86l-.68 2.33a2 2 0 0 1-1.12 1.12l-2.33.68a2 2 0 0 1-1.37-.94z"/><circle cx="12" cy="12" r="3"/></svg>`,
+            History: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m19 9-4-4"/><path d="m5 15 4 4"/><path d="M21 12H17"/><path d="M7 12H3"/><path d="m15 5 4 4"/><path d="m9 19-4-4"/></svg>`
+
+        };
+
+        const appContainer = document.getElementById('app');
+        let currentScreen = 'Screen_Splash';
+
+        // -- Helpers pour le Design System --
+
+        const operatorLogos = {
+            'Airtel Niger': 'https://placehold.co/40x40/DD2C00/ffffff?text=A',
+            'Moov Africa Niger': 'https://placehold.co/40x40/0069D1/ffffff?text=M',
+            'NigerTelecom': 'https://placehold.co/40x40/2E7D32/ffffff?text=N',
+            'Zamani Telecom': 'https://placehold.co/40x40/FF9800/ffffff?text=Z',
+        };
+
+        // Génère le Header de l'application
+        const generateHeader = (title, showBack = false) => `
+            <div class="app-header">
+                ${showBack ? `<button onclick="goBack()" class="mr-4 text-[#800020]">${Icons.ArrowLeft}</button>` : ''}
+                <span class="text-xl font-semibold text-[#800020] flex items-center">
+                    <span class="text-[var(--color-bordeaux)] mr-2">${Icons.Logo}</span>
+                    ${title}
+                </span>
+                ${!showBack && title === 'SIMConnect Niger' ? `<button class="ml-auto text-[var(--color-text-primary)]">${Icons.Bell}</button>` : ''}
+            </div>
+        `;
+
+        // Génère la NavBar
+        const generateNavBar = (activeScreen) => {
+            const items = [
+                { name: 'Accueil', icon: Icons.Home, screen: 'Screen_Home_Dashboard' },
+                { name: 'Plans', icon: Icons.Chart, screen: 'Screen_Consumption_Tracking' },
+                { name: 'Recharges', icon: Icons.Wallet, screen: 'Screen_Transaction_History' },
+                { name: 'Profil', icon: Icons.User, screen: 'Screen_Profile_Settings' },
+            ];
+
+            return `
+                <div class="navbar-footer">
+                    ${items.map(item => `
+                        <div class="nav-item ${activeScreen === item.screen ? 'active' : ''}" onclick="navigateTo('${item.screen}')">
+                            ${item.icon}
+                            <span>${item.name}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        };
+
+        // Génère le FAB Chatbot
+        const generateFAB = () => `
+            <div class="fab-chatbot" onclick="navigateTo('Screen_Chatbot_Support', 'overlay')">
+                ${Icons.MessageCircle}
+            </div>
+        `;
+
+        // -- Navigation (Router) --
+
+        const screenHistory = [];
+
+        function navigateTo(nextScreen, transition = 'slide') {
+            const prevScreenElement = document.querySelector('.screen.active');
+            if (prevScreenElement && prevScreenElement.id !== nextScreen) {
+                // Enregistrer l'écran précédent dans l'historique (sauf si c'est un retour ou un remplacement)
+                if (nextScreen !== screenHistory[screenHistory.length - 1] && nextScreen !== 'Screen_Splash') {
+                    screenHistory.push(currentScreen);
+                }
+                prevScreenElement.classList.remove('active');
+                prevScreenElement.classList.add('slide-left'); // Cache l'ancien écran
+            }
+
+            const nextScreenElement = document.getElementById(nextScreen);
+            if (nextScreenElement) {
+                setTimeout(() => {
+                    if (prevScreenElement) prevScreenElement.remove(); // Nettoyer l'ancien DOM
+                    nextScreenElement.classList.remove('slide-left', 'slide-right');
+                    nextScreenElement.classList.add('active');
+                    currentScreen = nextScreen;
+                }, transition === 'overlay' ? 0 : 300); // Pas d'attente pour l'overlay
+            } else {
+                // Créer et injecter le nouvel écran
+                renderScreen(nextScreen, transition);
+            }
+        }
+
+        function goBack() {
+            if (screenHistory.length > 0) {
+                const prevScreen = screenHistory.pop();
+                renderScreen(prevScreen, 'slideBack');
+            } else {
+                navigateTo('Screen_Splash');
+            }
+        }
+
+        function renderScreen(screenName, transitionType = 'slide') {
+            let content = '';
+            let screenClass = 'screen';
+            let navBar = '';
+            let fab = '';
+            let showHeader = true;
+
+            switch(screenName) {
+                case 'Screen_Splash':
+                    content = generateSplash();
+                    showHeader = false;
+                    break;
+                case 'Screen_Auth':
+                    content = generateAuth();
+                    showHeader = false;
+                    break;
+                case 'Screen_Home_Dashboard':
+                    content = generateHome();
+                    navBar = generateNavBar(screenName);
+                    fab = generateFAB();
+                    break;
+                case 'Screen_Operator_Selection':
+                    content = generateOperatorSelection();
+                    break;
+                case 'Screen_Plans_List':
+                    content = generatePlansList();
+                    break;
+                case 'Screen_eSIM_Creation_Flow':
+                    content = generateeSIMCreation();
+                    break;
+                case 'Screen_Payment':
+                    content = generatePayment();
+                    break;
+                case 'Screen_Activation':
+                    content = generateActivation();
+                    break;
+                case 'Screen_Consumption_Tracking':
+                    content = generateConsumptionTracking();
+                    navBar = generateNavBar(screenName);
+                    break;
+                case 'Screen_Chatbot_Support':
+                    content = generateChatbot();
+                    screenClass += ' z-50'; // Assure que le chatbot est au-dessus
+                    fab = generateFAB(); // Le FAB sera caché par l'écran mais on le garde pour le DOM
+                    break;
+                case 'Screen_Profile_Settings':
+                    content = generateProfile();
+                    navBar = generateNavBar(screenName);
+                    break;
+                case 'Screen_Transaction_History':
+                    content = generateTransactionHistory();
+                    navBar = generateNavBar(screenName);
+                    break;
+                default:
+                    content = `<div class="p-4 text-red-500">Écran non trouvé : ${screenName}</div>`;
+                    break;
+            }
+
+            const newScreenElement = document.createElement('div');
+            newScreenElement.id = screenName;
+            newScreenElement.className = screenClass + (transitionType === 'slideBack' ? ' slide-right' : ' slide-left');
+
+            newScreenElement.innerHTML = `
+                ${showHeader ? generateHeader('SIMConnect Niger', screenName !== 'Screen_Home_Dashboard') : ''}
+                <div class="flex-grow overflow-y-auto pb-20 ${screenName === 'Screen_Splash' || screenName === 'Screen_Auth' ? '' : 'p-4'}">
+                    ${content}
+                </div>
+                ${navBar}
+                ${screenName !== 'Screen_Chatbot_Support' ? fab : ''}
+            `;
+
+            appContainer.appendChild(newScreenElement);
+
+            // Gérer les transitions
+            requestAnimationFrame(() => {
+                newScreenElement.classList.remove('slide-left', 'slide-right');
+                newScreenElement.classList.add('active');
+
+                // Retirer l'ancien écran du DOM après transition (nettoyage)
+                const oldScreen = document.getElementById(currentScreen);
+                if (oldScreen && oldScreen.id !== screenName) {
+                    oldScreen.classList.remove('active');
+                    oldScreen.classList.add(transitionType === 'slideBack' ? 'slide-left' : 'slide-right');
+                    setTimeout(() => oldScreen.remove(), 300);
+                }
+
+                currentScreen = screenName;
+            });
+        }
+
+
+        // -- Génération des Écrans (Fonctions) --
+
+        function generateSplash() {
+            return `
+                <div class="h-full flex flex-col justify-center items-center text-center p-8 bg-[#FFFFFF]">
+                    <div class="text-[var(--color-bordeaux)] mb-8">
+                        ${Icons.Logo.replace('w-6 h-6', 'w-24 h-24')}
+                    </div>
+                    <!-- Animation subtile d’un globe digital -->
+                    <div class="relative mb-8">
+                        <div class="w-32 h-32 rounded-full border-4 border-dashed border-[var(--color-bordeaux)] opacity-30 animate-spin-slow"></div>
+                        <div class="absolute inset-0 flex justify-center items-center">
+                            ${Icons.Logo.replace('w-6 h-6', 'w-16 h-16')}
+                        </div>
+                    </div>
+                    <h1 class="text-2xl font-semibold text-[var(--color-text-primary)] mb-12">
+                        SIMConnect Niger
+                    </h1>
+                    <p class="text-lg font-medium text-[var(--color-text-primary)] mb-auto">
+                        Votre eSIM, simple, rapide et nigérienne.
+                    </p>
+                    <button class="btn-primary w-full max-w-xs" onclick="navigateTo('Screen_Auth')">
+                        Commencer
+                    </button>
+                </div>
+            `;
+        }
+
+        function generateAuth() {
+            const header = `<div class="flex justify-center items-center p-8">
+                                <span class="text-xl font-semibold text-[#800020] flex items-center">
+                                    <span class="text-[var(--color-bordeaux)] mr-2">${Icons.Logo}</span>
+                                    SIMConnect Niger
+                                </span>
+                            </div>`;
+
+            return `
+                <div class="bg-[#FFFFFF] h-full flex flex-col p-4">
+                    ${header}
+                    <h1 class="text-2xl font-semibold text-[var(--color-text-primary)] mb-2">
+                        Bienvenue sur SIMConnect Niger
+                    </h1>
+                    <p class="text-gray-500 mb-8">
+                        Activez, rechargez, et gérez votre connectivité sans carte physique.
+                    </p>
+
+                    <div class="input-field-container">
+                        <label>Numéro de téléphone (pour connexion rapide)</label>
+                        <input type="tel" placeholder="+227..." class="input-field">
+                    </div>
+
+                    <div class="flex items-center my-4">
+                        <hr class="flex-grow border-gray-300">
+                        <span class="mx-2 text-gray-500 text-sm">OU INSCRIPTION COMPLÈTE</span>
+                        <hr class="flex-grow border-gray-300">
+                    </div>
+
+                    <div class="input-field-container">
+                        <label>Nom Complet</label>
+                        <input type="text" placeholder="Nom et Prénom" class="input-field">
+                    </div>
+                    <div class="input-field-container">
+                        <label>Email</label>
+                        <input type="email" placeholder="votre.email@exemple.com" class="input-field">
+                    </div>
+                    <div class="input-field-container">
+                        <label>Document d'Identité (CNI ou Passeport)</label>
+                        <input type="text" placeholder="Entrez le numéro du document" class="input-field">
+                    </div>
+
+                    <p class="text-center text-sm text-gray-500 my-4">
+                        <span class="text-[var(--color-bordeaux)] cursor-pointer hover:underline">
+                            Se connecter
+                        </span> si vous avez déjà un compte.
+                    </p>
+
+                    <button class="btn-primary w-full mt-auto" onclick="navigateTo('Screen_Home_Dashboard', 'fade')">
+                        Créer mon compte eSIM
+                    </button>
+
+                    <p class="text-center text-xs text-gray-500 mt-3 mb-4">
+                        Pas besoin d’abonnement pour activer votre eSIM.
+                    </p>
+                </div>
+            `;
+        }
+
+        function generateHome() {
+            // Carte eSIM active
+            const esimCard = `
+                <div class="card-element p-4 mb-6 bg-[var(--color-accent)] border-2 border-[var(--color-bordeaux)]">
+                    <h2 class="text-base font-semibold text-[var(--color-text-primary)] mb-3">Ma Ligne eSIM Active</h2>
+                    <div class="flex justify-between items-center mb-4">
+                        <div class="flex items-center">
+                            <img src="${operatorLogos['Zamani Telecom']}" alt="Logo Zamani" class="rounded-full mr-3">
+                            <div>
+                                <p class="text-lg font-bold text-[var(--color-text-primary)]">Zamani Telecom</p>
+                                <p class="text-xs text-green-600 font-medium">Statut: Actif</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-sm text-gray-500">Validité :</p>
+                            <p class="text-sm font-medium text-[var(--color-bordeaux)]">12 jours restants</p>
+                        </div>
+                    </div>
+                    <div class="text-center bg-[#FFFFFF] p-3 rounded-xl border border-gray-200">
+                        <p class="text-xs text-gray-500">Data Restante</p>
+                        <p class="text-3xl font-extrabold text-[var(--color-bordeaux)]">7.2 <span class="text-xl font-semibold">Go</span></p>
+                        <p class="text-xs text-gray-400">sur 10 Go total</p>
+                    </div>
+                </div>
+            `;
+
+            // Boutons rapides
+            const quickButtons = [
+                { title: 'Créer une eSIM', icon: Icons.Plus, screen: 'Screen_Operator_Selection' },
+                { title: 'Acheter un forfait', icon: Icons.Money, screen: 'Screen_Plans_List' },
+                { title: 'Activer QR Code', icon: Icons.QR, screen: 'Screen_Activation' },
+                { title: 'Recharger', icon: Icons.Battery, screen: 'Screen_Plans_List' }
+            ];
+
+            const quickButtonsHtml = `
+                <div class="grid grid-cols-4 gap-4 mb-8">
+                    ${quickButtons.map(btn => `
+                        <button class="flex flex-col items-center justify-center p-2 rounded-xl bg-white shadow-md text-xs font-medium text-[var(--color-text-primary)] transition duration-150 ease-in-out hover:bg-[var(--color-accent)]" onclick="navigateTo('${btn.screen}')">
+                            <div class="p-2 mb-1 bg-[var(--color-bordeaux)] rounded-lg text-white">
+                                ${btn.icon}
+                            </div>
+                            <span class="mt-1">${btn.title.split(' ')[0]}</span>
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+
+            // Graphique de consommation (simple placeholder)
+            const consumptionChart = `
+                <div class="card-element p-4">
+                    <h2 class="text-base font-semibold text-[var(--color-text-primary)] mb-4">Consommation des 30 derniers jours</h2>
+                    <div class="h-32 bg-[var(--color-accent)] rounded-lg flex items-end p-2">
+                        <!-- Simulation de graphique en courbe -->
+                        <div class="flex w-full h-full justify-between items-end">
+                            ${[...Array(6)].map((_, i) => `<div class="w-1/6 h-[${Math.floor(Math.random() * 80) + 20}%] bg-[var(--color-bordeaux)] rounded-t-sm" style="opacity: ${0.5 + i * 0.1};"></div>`).join('')}
+                        </div>
+                    </div>
+                    <p class="text-center text-xs text-gray-500 mt-2">Jours <span class="float-right">Go</span></p>
+                </div>
+            `;
+
+            return esimCard + quickButtonsHtml + consumptionChart;
+        }
+
+        function generateOperatorSelection() {
+            const operators = [
+                { name: 'Airtel Niger', logo: operatorLogos['Airtel Niger'] },
+                { name: 'Moov Africa Niger', logo: operatorLogos['Moov Africa Niger'] },
+                { name: 'NigerTelecom', logo: operatorLogos['NigerTelecom'] },
+                { name: 'Zamani Telecom', logo: operatorLogos['Zamani Telecom'] }
+            ];
+
+            return `
+                <h1 class="text-xl font-semibold text-[var(--color-text-primary)] mb-2">Choisir un Opérateur</h1>
+                <p class="text-sm text-gray-500 mb-6">Choisissez votre opérateur préféré pour créer votre eSIM.</p>
+                <div class="grid grid-cols-2 gap-4">
+                    ${operators.map(op => `
+                        <div class="card-element flex flex-col items-center p-6 cursor-pointer hover:border-2 hover:border-[var(--color-bordeaux)]" onclick="navigateTo('Screen_Plans_List')">
+                            <img src="${op.logo}" alt="Logo ${op.name}" class="mb-3">
+                            <p class="font-semibold text-center text-sm">${op.name}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function generatePlansList() {
+            const plans = [
+                { data: 3, days: 7, price: 1500, type: 'Standard' },
+                { data: 10, days: 30, price: 3500, type: 'Premium' },
+                { data: 5, days: 15, price: 2000, type: 'Medium' },
+                { data: 20, days: 30, price: 6000, type: 'Max' }
+            ];
+
+            return `
+                <h1 class="text-xl font-semibold text-[var(--color-text-primary)] mb-2">Forfaits Airtel Niger</h1>
+                <p class="text-sm text-gray-500 mb-6">Sélectionnez le plan de connectivité qui vous convient le mieux.</p>
+                <div class="space-y-4">
+                    ${plans.map(plan => `
+                        <div class="card-element p-4 border border-gray-100">
+                            <div class="flex justify-between items-start mb-3">
+                                <h2 class="text-lg font-semibold text-[var(--color-text-primary)]">Forfait ${plan.data} Go / ${plan.days} jours</h2>
+                                <span class="bg-[var(--color-bordeaux)] text-white text-xs font-medium px-2 py-1 rounded-full">${plan.type}</span>
+                            </div>
+                            <div class="flex justify-between items-end mb-4">
+                                <div>
+                                    <p class="text-xs text-gray-500">Prix Total</p>
+                                    <p class="text-2xl font-bold text-[var(--color-bordeaux)]">${plan.price.toLocaleString('fr-FR')} <span class="text-sm">F CFA</span></p>
+                                </div>
+                                <p class="text-xs text-green-600">Valable Data & Voix</p>
+                            </div>
+                            <button class="btn-primary w-full" onclick="navigateTo('Screen_Payment')">
+                                Choisir ce plan
+                            </button>
+                        </div>
+                    `).join('')}
+                </div>
+                <p class="text-center text-xs text-gray-500 mt-6">
+                    Tous les plans sont valables uniquement sur eSIM.
+                </p>
+            `;
+        }
+
+        function generatePayment() {
+            const paymentOptions = [
+                { name: 'Airtel Money', logo: operatorLogos['Airtel Niger'] },
+                { name: 'Moov Money', logo: operatorLogos['Moov Africa Niger'] },
+                { name: 'Zamani Cash', logo: operatorLogos['Zamani Telecom'] },
+                { name: 'Carte Visa / MasterCard', logo: 'https://placehold.co/40x40/003C6A/ffffff?text=VISA' },
+                { name: 'Agent Local Agréé', logo: 'https://placehold.co/40x40/333333/ffffff?text=Agent' }
+            ];
+
+            return `
+                <h1 class="text-xl font-semibold text-[var(--color-text-primary)] mb-6">Paiement Sécurisé</h1>
+
+                <div class="card-element p-4 mb-6 bg-[var(--color-accent)]">
+                    <h2 class="text-sm font-medium text-gray-700">Résumé de la Commande</h2>
+                    <p class="text-xl font-semibold text-[var(--color-text-primary)] mt-1">Plan: 10 Go / 30 jours (Airtel Niger)</p>
+                    <div class="flex justify-between items-center mt-3 pt-3 border-t border-gray-300">
+                        <p class="text-lg font-semibold text-[var(--color-text-primary)]">Total à Payer</p>
+                        <p class="text-3xl font-extrabold text-[var(--color-bordeaux)]">3 500 <span class="text-xl">F CFA</span></p>
+                    </div>
+                </div>
+
+                <h2 class="text-lg font-semibold text-[var(--color-text-primary)] mb-4">Moyens de Paiement</h2>
+                <div class="space-y-3">
+                    ${paymentOptions.map((opt, index) => `
+                        <label class="card-element flex items-center p-4 cursor-pointer hover:bg-gray-50">
+                            <input type="radio" name="payment-method" class="form-radio text-[var(--color-bordeaux)]" ${index === 0 ? 'checked' : ''}>
+                            <img src="${opt.logo}" alt="${opt.name}" class="rounded-full w-8 h-8 mx-4">
+                            <span class="text-base font-medium">${opt.name}</span>
+                        </label>
+                    `).join('')}
+                </div>
+
+                <button class="btn-primary w-full mt-8" onclick="navigateTo('Screen_Activation')">
+                    Payer maintenant
+                </button>
+            `;
+        }
+
+        function generateeSIMCreation() {
+            return `
+                <h1 class="text-xl font-semibold text-[var(--color-text-primary)] mb-8">Création de votre eSIM</h1>
+
+                <!-- Indicateur d'Étape (Simulé) -->
+                <div class="flex justify-between items-center mb-10">
+                    <div class="w-1/4 text-center">
+                        <div class="w-8 h-8 mx-auto rounded-full bg-green-500 text-white flex items-center justify-center font-bold mb-1">1</div>
+                        <span class="text-xs text-gray-500">Opérateur</span>
+                    </div>
+                    <div class="w-1/4 h-0.5 bg-green-500"></div>
+                    <div class="w-1/4 text-center">
+                        <div class="w-8 h-8 mx-auto rounded-full bg-green-500 text-white flex items-center justify-center font-bold mb-1">2</div>
+                        <span class="text-xs text-gray-500">Identité</span>
+                    </div>
+                    <div class="w-1/4 h-0.5 bg-gray-300"></div>
+                    <div class="w-1/4 text-center">
+                        <div class="w-8 h-8 mx-auto rounded-full bg-[var(--color-bordeaux)] text-white flex items-center justify-center font-bold mb-1">3</div>
+                        <span class="text-xs text-gray-500 font-semibold">Génération</span>
+                    </div>
+                </div>
+
+                <!-- Étape 3: Génération QR Code -->
+                <div class="card-element p-8 text-center">
+                    <h2 class="text-lg font-semibold text-[var(--color-text-primary)] mb-6">Génération de votre profil eSIM</h2>
+                    <!-- Visuel Placeholder pour le QR code et l'animation de chargement -->
+                    <div class="w-40 h-40 mx-auto mb-6 flex items-center justify-center bg-[var(--color-accent)] rounded-lg border-2 border-[var(--color-bordeaux)] border-dashed">
+                        ${Icons.Loader.replace('w-8 h-8', 'w-16 h-16 text-[var(--color-bordeaux)]')}
+                    </div>
+                    <p class="text-sm text-gray-500">Veuillez patienter...</p>
+                    <p class="text-xs text-gray-400">La vérification prend moins de 60 secondes.</p>
+                </div>
+
+                <!-- Bouton pour simuler la fin de la génération et passer à la confirmation -->
+                <button class="btn-secondary w-full mt-8" onclick="navigateTo('Screen_Activation', 'fade')">
+                    Simuler la Confirmation (Étape 4)
+                </button>
+            `;
+        }
+
+
+        function generateActivation() {
+            // Logique simple pour basculer entre les états de chargement et de succès
+            let state = 'loading'; // ou 'success'
+            const isSuccess = false;
+
+            const loadingContent = `
+                <div class="card-element p-8 text-center flex flex-col items-center">
+                    <div class="relative w-40 h-40 mb-6 flex items-center justify-center bg-[var(--color-accent)] rounded-lg border-2 border-[var(--color-bordeaux)] border-dashed">
+                        ${Icons.Camera.replace('w-6 h-6', 'w-16 h-16 text-[var(--color-bordeaux)]')}
+                        <div class="absolute inset-0 border-4 border-white border-opacity-70 rounded-lg animate-pulse"></div>
+                    </div>
+                    <h2 class="text-lg font-semibold text-[var(--color-text-primary)] mb-6">Scanner le QR code</h2>
+                    <p class="text-sm text-gray-500">Scannez le code QR pour télécharger et activer votre profil eSIM.</p>
+                </div>
+
+                <h2 class="text-lg font-semibold text-[var(--color-text-primary)] mb-4 mt-6">Étapes d'Activation</h2>
+                <div class="space-y-3">
+                    <div class="flex items-center text-green-600">
+                        <span class="mr-3">✅</span> <span>1. Paiement effectué</span>
+                    </div>
+                    <div class="flex items-center text-[var(--color-bordeaux)] font-medium">
+                        <span class="mr-3">🔄</span> <span>2. Attendre la vérification réseau...</span>
+                    </div>
+                    <div class="flex items-center text-gray-400">
+                        <span class="mr-3">⚪</span> <span>3. Confirmation d'activation</span>
+                    </div>
+                </div>
+
+                <button class="btn-primary w-full mt-8" onclick="showActivationSuccess()">
+                    Simuler l'activation réussie
+                </button>
+            `;
+
+            const successContent = `
+                <div class="text-center mt-12">
+                    ${Icons.CheckCircle.replace('stroke="currentColor"', 'fill="#800020" stroke="#FFFFFF"')}
+                    <h1 class="text-2xl font-bold text-[var(--color-bordeaux)] mt-6 mb-4">
+                        eSIM activée avec succès sur votre appareil !
+                    </h1>
+                    <p class="text-gray-600 mb-12">
+                        Votre ligne Zamani Telecom est maintenant opérationnelle.
+                    </p>
+                    <button class="btn-primary w-full max-w-xs" onclick="navigateTo('Screen_Home_Dashboard', 'fade')">
+                        Continuer vers le tableau de bord
+                    </button>
+                </div>
+            `;
+
+            if (isSuccess) {
+                return successContent;
+            } else {
+                // Pour le prototype, on affiche le chargement initial et on utilise la fonction JS pour changer
+                return `<div id="activation-content">${loadingContent}</div>`;
+            }
+        }
+
+        // Fonction pour simuler le succès de l'activation (utilisée dans l'écran 8)
+        function showActivationSuccess() {
+            const successHtml = `
+                <div class="text-center pt-8">
+                    ${Icons.CheckCircle.replace('stroke="currentColor"', 'fill="#800020" stroke="#FFFFFF"')}
+                    <h1 class="text-2xl font-bold text-[var(--color-bordeaux)] mt-6 mb-4">
+                        eSIM activée avec succès sur votre appareil !
+                    </h1>
+                    <p class="text-gray-600 mb-12">
+                        Votre ligne Zamani Telecom est maintenant opérationnelle.
+                    </p>
+                    <button class="btn-primary w-full max-w-xs" onclick="navigateTo('Screen_Home_Dashboard', 'fade')">
+                        Continuer vers le tableau de bord
+                    </button>
+                </div>
+            `;
+            const contentDiv = document.getElementById('activation-content');
+            if (contentDiv) {
+                contentDiv.innerHTML = successHtml;
+            }
+        }
+
+        function generateConsumptionTracking() {
+            // Données du graphique circulaire
+            const usedPercent = 72;
+            const remainingPercent = 100 - usedPercent;
+            const totalData = 10;
+            const remainingData = (totalData * remainingPercent / 100).toFixed(1);
+
+            // Simulation du graphique circulaire avec SVG
+            const circleSvg = `
+                <div class="relative w-48 h-48 mx-auto mb-8">
+                    <svg viewBox="0 0 36 36" class="absolute top-0 left-0">
+                        <!-- Piste (Data restante) -->
+                        <path class="text-gray-200" fill="none" stroke="currentColor" stroke-width="3.8" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                        <!-- Données utilisées -->
+                        <path class="text-[var(--color-bordeaux)]" fill="none" stroke="currentColor" stroke-width="3.8"
+                            stroke-dasharray="${usedPercent}, 100"
+                            d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
+                            transform="rotate(-90 18 18)"
+                        />
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col justify-center items-center">
+                        <p class="text-3xl font-extrabold text-[var(--color-bordeaux)]">${usedPercent}%</p>
+                        <p class="text-sm text-gray-500 font-medium">Utilisé</p>
+                    </div>
+                </div>
+            `;
+
+            return `
+                <h1 class="text-xl font-semibold text-[var(--color-text-primary)] mb-6">Mon Forfait Actif</h1>
+
+                <div class="card-element p-6 text-center mb-6">
+                    ${circleSvg}
+                    <p class="text-base font-semibold text-gray-700 mt-4">${remainingData} Go Restants</p>
+                    <p class="text-xs text-gray-400">sur votre forfait 10 Go / 30 jours</p>
+                </div>
+
+                <div class="card-element p-4 mb-8">
+                    <h2 class="text-base font-semibold text-[var(--color-text-primary)] mb-3">Détails de Validité</h2>
+                    <div class="flex justify-between items-center text-sm mb-2">
+                        <span class="text-gray-500">Début : 01/10/2025</span>
+                        <span class="font-bold text-[var(--color-bordeaux)]">Fin : 31/10/2025 (12 jours restants)</span>
+                    </div>
+                    <!-- Ligne du temps simple -->
+                    <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                        <div class="bg-[var(--color-bordeaux)] h-full" style="width: ${usedPercent}%;"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 text-right">Expiration imminente</p>
+                </div>
+
+                <button class="btn-primary w-full" onclick="navigateTo('Screen_Plans_List')">
+                    Recharger maintenant
+                </button>
+            `;
+        }
+
+        function generateChatbot() {
+            return `
+                <div class="flex flex-col h-full bg-[#FFFFFF]">
+                    <div class="app-header justify-between">
+                        <button onclick="goBack()" class="mr-4 text-[#800020]">${Icons.ArrowLeft}</button>
+                        <span class="text-xl font-semibold text-[var(--color-bordeaux)] flex items-center">
+                            Aide SIMConnect
+                            ${Icons.MessageCircle.replace('stroke="currentColor"', 'fill="none" stroke="#800020"')}
+                        </span>
+                    </div>
+                    <div class="flex-grow p-4 space-y-4 overflow-y-auto">
+                        <div class="chatbot-bubble-ia">
+                            Bonjour ! Je suis votre assistant eSIM. Comment puis-je vous aider aujourd'hui ? (Exemple de Chatbot IA)
+                        </div>
+                        <div class="chatbot-bubble-user">
+                            Comment activer mon eSIM ?
+                        </div>
+                        <div class="chatbot-bubble-ia">
+                            L'activation est simple : 1. Scannez le QR Code que nous vous avons envoyé. 2. Attendez la vérification du réseau. 3. Confirmez l'installation dans les paramètres de votre téléphone. Avez-vous besoin d'aide avec une autre question ?
+                        </div>
+                        <div class="chatbot-bubble-user">
+                            Comment recharger via Mobile Money ?
+                        </div>
+                        <!-- Espace pour plus de messages -->
+                        <div class="h-20"></div>
+                    </div>
+                    <div class="p-4 border-t border-gray-200">
+                        <div class="flex items-center">
+                            <input type="text" placeholder="Posez votre question..." class="input-field flex-grow mr-2">
+                            <button class="bg-[var(--color-bordeaux)] p-3 rounded-full text-white">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>
+                            </button>
+                        </div>
+                        <button class="btn-secondary text-xs p-2 mt-3 w-full" onclick="alert('Contact d\'un agent humain simulé.')">
+                            Contacter un agent humain
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateProfile() {
+            return `
+                <h1 class="text-xl font-semibold text-[var(--color-text-primary)] mb-6">Mon Profil</h1>
+
+                <div class="card-element flex items-center p-6 mb-6">
+                    <img src="https://placehold.co/64x64/800020/FFFFFF?text=AI" class="rounded-full mr-4" alt="Photo de profil">
+                    <div>
+                        <p class="text-lg font-bold text-[var(--color-text-primary)]">Adamou Ibrahim</p>
+                        <p class="text-sm text-green-600 font-medium flex items-center">
+                            KYC Vérifié <span class="ml-2">✅</span>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <!-- Paramètres Langue -->
+                    <div class="card-element p-4 flex justify-between items-center cursor-pointer">
+                        <span class="text-base font-medium">Langue</span>
+                        <select class="bg-transparent text-[var(--color-bordeaux)] font-medium">
+                            <option>Français 🇫🇷</option>
+                            <option>Anglais 🇬🇧</option>
+                            <option>Haoussa 🇳🇪</option>
+                        </select>
+                    </div>
+
+                    <!-- Paramètres Sécurité -->
+                    <div class="card-element p-4 flex justify-between items-center cursor-pointer">
+                        <span class="text-base font-medium">Sécurité</span>
+                        <span class="text-sm text-gray-500">Changer mot de passe / Empreinte</span>
+                    </div>
+
+                    <!-- Autres Paramètres -->
+                    <div class="card-element p-4 flex justify-between items-center cursor-pointer">
+                        <span class="text-base font-medium">Notifications</span>
+                        <span class="text-sm text-gray-500">Gérer les alertes</span>
+                    </div>
+                    <div class="card-element p-4 flex justify-between items-center cursor-pointer">
+                        <span class="text-base font-medium">À propos</span>
+                        <span class="text-sm text-gray-500">FAQ, Termes et Conditions</span>
+                    </div>
+                </div>
+
+                <button class="btn-secondary w-full mt-8" onclick="navigateTo('Screen_Auth', 'fade')">
+                    Déconnexion
+                </button>
+            `;
+        }
+
+        function generateTransactionHistory() {
+            const transactions = [
+                { type: 'Achat eSIM', operator: 'Airtel', amount: 1500, date: '23/10/2025', status: 'Succès' },
+                { type: 'Recharge 10 Go', operator: 'Moov', amount: 3500, date: '25/10/2025', status: 'Succès' },
+                { type: 'Achat 1 Go', operator: 'Zamani', amount: 500, date: '28/10/2025', status: 'Succès' },
+                { type: 'Recharge 5 Go', operator: 'NigerTelecom', amount: 2000, date: '30/10/2025', status: 'Échec' },
+            ];
+
+            return `
+                <h1 class="text-xl font-semibold text-[var(--color-text-primary)] mb-6">Historique des Transactions</h1>
+
+                <!-- Barres de Filtres (simulées) -->
+                <div class="flex space-x-2 mb-6 text-sm">
+                    <button class="px-3 py-1 bg-[var(--color-bordeaux)] text-white rounded-full">Tout</button>
+                    <button class="px-3 py-1 bg-[var(--color-accent)] text-gray-700 rounded-full">Data/Voix</button>
+                    <button class="px-3 py-1 bg-[var(--color-accent)] text-gray-700 rounded-full">Opérateur</button>
+                    <button class="px-3 py-1 bg-[var(--color-accent)] text-gray-700 rounded-full">Date</button>
+                </div>
+
+                <div class="space-y-3">
+                    ${transactions.map(tx => `
+                        <div class="card-element p-4 flex justify-between items-center border border-gray-100 cursor-pointer hover:bg-gray-50">
+                            <div>
+                                <p class="text-base font-semibold text-[var(--color-text-primary)]">${tx.type} ${tx.operator}</p>
+                                <p class="text-xs text-gray-500">${tx.date}</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-lg font-bold ${tx.status === 'Succès' ? 'text-green-600' : 'text-red-500'}">
+                                    ${tx.amount.toLocaleString('fr-FR')} F CFA
+                                </p>
+                                <p class="text-xs ${tx.status === 'Succès' ? 'text-green-600' : 'text-red-500'}">
+                                    ${tx.status}
+                                </p>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+                <p class="text-center text-xs text-gray-500 mt-6">Fin de l'historique</p>
+            `;
+        }
+
+        // --- Démarrage de l'application ---
+        window.onload = function() {
+            renderScreen(currentScreen, 'fade');
+        };
+    </script>
+
+</body>
+</html>
